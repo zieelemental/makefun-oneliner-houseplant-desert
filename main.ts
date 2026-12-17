@@ -32,11 +32,16 @@ const line = selected[0].text;
 
 // Guards: one physical line, tight enough to read as a single complaint,
 // and it must keep both joke beats (neglect period + fake-plant betrayal).
+// Limits are named so a future tweak cannot silently loosen the format.
+const MAX_WORDS = 25;
+const MAX_CHARS = 140;
 const words = line.trim().split(/\s+/).length;
 if (line.includes("\n")) throw new Error("entry must be a single line");
-if (words > 25) throw new Error(`too long: ${words} words (max 25)`);
-if (line.length > 140) throw new Error(`too long: ${line.length} chars (max 140)`);
+if (words > MAX_WORDS) throw new Error(`too long: ${words} words (max ${MAX_WORDS})`);
+if (line.length > MAX_CHARS) throw new Error(`too long: ${line.length} chars (max ${MAX_CHARS})`);
 if (!line.includes("fake plant")) throw new Error("missing the fake-plant betrayal beat");
+if (!line.endsWith("desert you made.")) throw new Error("missing the quiet-menace closer");
+if (line !== line.trim()) throw new Error("entry must not have surrounding whitespace");
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
